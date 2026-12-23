@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+
+# Tool call log, created at run time
+logs/
+
+# Put personal notes here: they are searched, but never committed
+notes/private/
