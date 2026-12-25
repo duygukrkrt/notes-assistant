@@ -1,4 +1,4 @@
-# Project notes (draft)
+# Project notes
 
 Source of the idea: [microsoft/ai-agents-for-beginners, lesson 4: Tool Use Design
 Pattern](https://github.com/microsoft/ai-agents-for-beginners/tree/main/04-tool-use),
