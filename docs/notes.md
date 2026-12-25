@@ -23,7 +23,24 @@ MIT License.
 
 ## Proof of a real run
 
-TODO: my model, my question, the answer, and the line from `logs/tool_calls.log`.
+Run on 2026-12-25 on Windows with the model `qwen3:latest`.
+
+Lines from `logs/tool_calls.log`. The first line is from before the plural fix and
+the last line is from after it:
+
+```
+2026-12-25T05:44:48+03:00 tool="search_notes" arguments={"keyword": "commits"} results=0
+2026-12-25T05:46:27+03:00 tool="search_notes" arguments={"keyword": "commit"} results=1
+2026-12-25T05:49:30+03:00 tool="search_notes" arguments={"keyword": "commits"} results=1 searched_for="commit"
+```
+
+- Question, before and after the fix: "What do my notes say about commits?"
+- Answer before: the notes do not contain any information about commits.
+- Answer after: line 4 of `git.md`, "A commit saves a snapshot of the project with a
+  message."
+- The middle line is from "Search my notes for the word commit".
+- For "What is 2 + 2?" the model answered 4 without calling the tool.
+- `python -m unittest` on the same computer: 20 tests, OK (skipped=2).
 
 ## What did not work
 
