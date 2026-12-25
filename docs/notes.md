@@ -44,16 +44,12 @@ the last line is from after it:
 
 ## What did not work
 
-TODO
+The model searched for "commits", but my note says "commit", so it found nothing. Now the tool also tries the word without the final "s" or "es".
 
 ## What I learned
 
-TODO, in my own words. Questions that may help:
-
-- Who runs the tool, the model or my program?
-- Why does the model get the tool's description and not its code?
-- When did the model decide not to use the tool?
+I learned that the model does not read my notes by itself. It only says which word to search for. My Python program does the search and gives the result back to the model.
 
 ## What I think
 
-TODO, in my own words.
+I would like the assistant to understand Turkish words and endings too. For example, a search for "commitler" should also find "commit".
