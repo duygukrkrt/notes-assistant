@@ -104,6 +104,8 @@ def run_tool(call):
             keyword = arguments.get("keyword") if isinstance(arguments, dict) else None
             result = search_notes(keyword)
             outcome = f"results={result['total']}"
+            if result["searched_for"] != keyword.strip():
+                outcome += f" searched_for={json.dumps(result['searched_for'], ensure_ascii=False)}"
         except ValueError as error:
             result, outcome = {"error": str(error)}, "error=invalid_keyword"
         except OSError as error:

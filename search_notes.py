@@ -17,14 +17,29 @@ MAX_LINE_LENGTH = 300
 def search_notes(keyword, notes_dir=NOTES_DIR):
     """Find the lines in the notes that contain keyword, ignoring case.
 
-    Returns {"total": number of matching lines, "matches": the first MAX_MATCHES}.
+    If nothing matches an English plural such as "commits", "commit" is tried too.
+    Returns {"searched_for": the word that was used, "total": number of matching
+    lines, "matches": the first MAX_MATCHES}.
     Raises ValueError if keyword is not usable text.
     """
     if not isinstance(keyword, str) or not keyword.strip():
         raise ValueError("keyword must be non-empty text")
 
-    wanted = _fold(keyword.strip())
+    keyword = keyword.strip()
     root = Path(notes_dir).resolve()
+    result = _find(keyword, root)
+    for singular in _possible_singulars(keyword):
+        if result["total"]:
+            break
+        shorter = _find(singular, root)
+        if shorter["total"]:
+            result = shorter
+    return result
+
+
+def _find(keyword, root):
+    """Search every note once for exactly this keyword."""
+    wanted = _fold(keyword)
     total = 0
     matches = []
 
@@ -43,7 +58,19 @@ def search_notes(keyword, notes_dir=NOTES_DIR):
                         }
                     )
 
-    return {"total": total, "matches": matches}
+    return {"searched_for": keyword, "total": total, "matches": matches}
+
+
+def _possible_singulars(word):
+    """Return shorter forms to try: commits -> commit, branches -> branche, branch."""
+    lower = word.lower()
+    if not lower.endswith("s") or lower.endswith("ss"):
+        return []
+    forms = [word[:-1]]
+    if lower.endswith("es"):
+        forms.append(word[:-2])
+    # Very short leftovers would match inside unrelated words.
+    return [form for form in forms if len(form) >= 3]
 
 
 def log_call(tool, arguments, outcome, log_file=LOG_FILE):

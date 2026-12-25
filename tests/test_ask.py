@@ -86,6 +86,17 @@ class AskTest(unittest.TestCase):
         self.assertEqual((last["role"], last["tool_name"]), ("tool", "search_notes"))
         self.assertIn("git.md", last["content"])
 
+    def test_log_shows_when_the_singular_was_used(self):
+        self.replies = [
+            tool_call("search_notes", {"keyword": "commits"}),
+            {"role": "assistant", "content": "Found it."},
+        ]
+        self.assertEqual(self.run_ask("What do my notes say about commits?")[0], 0)
+        self.assertIn(
+            '{"keyword": "commits"} results=1 searched_for="commit"',
+            self.log_file.read_text(encoding="utf-8"),
+        )
+
     def test_no_tool_call_means_no_log(self):
         self.replies = [{"role": "assistant", "content": "Hello!"}]
         self.assertEqual(self.run_ask("Hi")[0], 0)

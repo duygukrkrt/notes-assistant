@@ -50,7 +50,9 @@ examples. Notes in `notes/private/` are searched too, but Git ignores them.
 2026-12-23T09:10:48+00:00 tool="search_notes" arguments={"keyword": "tool"} results=2
 ```
 
-The search matches exact text, not meaning. The model can still misread a note or
+The search matches exact text, not meaning. There is one exception: if an English
+plural finds nothing, its singular is tried, so `commits` also finds `commit`. The
+log then ends with `searched_for="commit"`. The model can still misread a note or
 choose a poor keyword, so check answers that matter.
 
 ## Tests

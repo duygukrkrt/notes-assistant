@@ -33,6 +33,7 @@ class SearchNotesTest(unittest.TestCase):
         self.assertEqual(
             search_notes("git", self.notes),
             {
+                "searched_for": "git",
                 "total": 2,
                 "matches": [
                     {"file": "a.md", "line": 2, "text": "Learn GIT today"},
@@ -45,6 +46,24 @@ class SearchNotesTest(unittest.TestCase):
         self.write("a.md", "İSTANBUL\nılık süt\n")
         self.assertEqual(search_notes("istanbul", self.notes)["total"], 1)
         self.assertEqual(search_notes("ILIK", self.notes)["total"], 1)
+
+    def test_plural_falls_back_to_singular(self):
+        self.write("a.md", "A commit saves a snapshot\nA branch is a line of work\n")
+        for plural, singular in (("commits", "commit"), ("Branches", "Branch")):
+            with self.subTest(plural=plural):
+                result = search_notes(plural, self.notes)
+                self.assertEqual((result["searched_for"], result["total"]), (singular, 1))
+
+    def test_exact_match_is_preferred_over_singular(self):
+        self.write("a.md", "one commit\ntwo commits\n")
+        result = search_notes("commits", self.notes)
+        self.assertEqual((result["searched_for"], result["total"]), ("commits", 1))
+
+    def test_words_that_only_look_plural_are_not_shortened(self):
+        self.write("a.md", "draw a proces\n")
+        for keyword in ("aws", "process"):
+            with self.subTest(keyword=keyword):
+                self.assertEqual(search_notes(keyword, self.notes)["total"], 0)
 
     def test_other_file_types_are_ignored(self):
         self.write("a.py", "git")
